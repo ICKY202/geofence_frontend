@@ -19,3 +19,8 @@ export interface GetVehiclesResponse {
   vehicles: Vehicle[];
   time_ns: string;
 }
+
+export interface VehicleListResponse {
+  vehicles: Vehicle[];
+  time_ns: string;
+}

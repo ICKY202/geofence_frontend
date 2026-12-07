@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createVehicle } from "../api/vehicleApi";
+import { queryKeys } from "../../../services/queryKeys";
 
 export const useCreateVehicle = () => {
   const queryClient = useQueryClient();
@@ -9,7 +10,7 @@ export const useCreateVehicle = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["vehicles"],
+        queryKey: queryKeys.vehicles.lists(),
       });
     },
   });
