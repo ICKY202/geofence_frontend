@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
 
 import {
@@ -56,22 +56,21 @@ export default function VehicleMap({ vehicles }: Props) {
     ),
   });
 
-  const locations = locationQueries
-    .map((query, index) => ({
-      vehicle: vehicles[index],
-      data: query.data,
-      isFetching: query.isFetching,
-      isError: query.isError,
+  const locations = useMemo(() => {
+    return locationQueries
+      .map((query, index) => ({
+        vehicle: vehicles[index],
+        data: query.data,
+        isFetching: query.isFetching,
+        isError: query.isError,
     }))
-    .filter(
-      (item) =>
-        item.data?.current_location != null
-    );
+    .filter((item) => item.data?.current_location != null)
+    }, [locationQueries, vehicles]);
 
-  const positions: Position[] = locations.map(({ data }) => [
+  const positions: Position[] = useMemo(() => locations.map(({ data }) => [
     data!.current_location!.latitude,
     data!.current_location!.longitude,
-  ]);
+  ]), [locations]);
 
   const isLoading =
     vehicles.length > 0 &&
