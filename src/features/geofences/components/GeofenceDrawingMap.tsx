@@ -8,17 +8,15 @@ import "leaflet-draw";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import type { Coordinate } from "../types/geofence.types";
 
-// import drawIcon from "leaflet-draw/dist/images/spritesheet.png";
-// import drawIcon2x from "leaflet-draw/dist/images/spritesheet-2x.png";
 
-L.drawLocal.draw.toolbar.buttons.polygon =
-  "Draw a geofence polygon";
+// L.drawLocal.draw.toolbar.buttons.polygon =
+//   "Draw a geofence polygon";
 
-L.drawLocal.edit.toolbar.buttons.edit =
-  "Edit geofence";
+// L.drawLocal.edit.toolbar.buttons.edit =
+//   "Edit geofence";
 
-L.drawLocal.edit.toolbar.buttons.remove =
-  "Delete geofence";
+// L.drawLocal.edit.toolbar.buttons.remove =
+//   "Delete geofence";
 
 interface GeofenceDrawingMapProps {
 	coordinates: Coordinate[];
@@ -120,14 +118,14 @@ function DrawingControls({ onCoordinatesChange }: GeofenceDrawingMapProps) {
 			callbackRef.current([]);
 		};
 
-		map.on(L.Draw.Event.CREATED, handleCreated);
-		map.on(L.Draw.Event.EDITED, handleEdited);
-		map.on(L.Draw.Event.DELETED, handleDeleted);
+		map.on("draw:created", handleCreated);
+		map.on("draw:edited", handleEdited);
+		map.on("draw:deleted", handleDeleted);
 
 		return () => {
-			map.off(L.Draw.Event.CREATED, handleCreated);
-			map.off(L.Draw.Event.EDITED, handleEdited);
-			map.off(L.Draw.Event.DELETED, handleDeleted);
+			map.off("draw:created", handleCreated);
+			map.off("draw:edited", handleEdited);
+			map.off("draw:deleted", handleDeleted);
 			map.removeControl(drawControl);
 			map.removeLayer(drawnItems);
 		};
