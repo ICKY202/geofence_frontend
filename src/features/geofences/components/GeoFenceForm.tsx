@@ -43,14 +43,15 @@ export default function GeofenceForm({
     setValue,
     reset,
     formState: { errors },
+	clearErrors
   } = useForm<GeofenceFormValues>({
     resolver: zodResolver(geofenceSchema),
     defaultValues,
   });
-
+  console.log(errors);
   useEffect(() => {
     setValue("coordinates", coordinates, {
-      shouldValidate: true,
+      shouldValidate: false,
       shouldDirty: coordinates.length > 0,
     });
   }, [coordinates, setValue]);
@@ -59,6 +60,7 @@ export default function GeofenceForm({
     createGeofenceMutation.mutate(data, {
       onSuccess: () => {
         reset(defaultValues);
+		clearErrors("coordinates");
         onCoordinatesChange([]);
       },
     });

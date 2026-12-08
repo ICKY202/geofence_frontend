@@ -119,6 +119,7 @@ export default function VehicleMap({ vehicles }: Props) {
         <MapContainer
           center={[20.5937, 78.9629]}
           zoom={5}
+          zoomControl={true}
           style={{ height: "100%", width: "100%" }}
         >
           <TileLayer

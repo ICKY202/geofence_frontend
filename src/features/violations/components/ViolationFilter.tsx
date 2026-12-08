@@ -34,8 +34,8 @@ const ViolationFiltersComponent = ({
     onApply({
       vehicle_id: vehicleId || undefined,
       geofence_id: geofenceId || undefined,
-      start_date: startDate || undefined,
-      end_date: endDate || undefined,
+      start_date: new Date(startDate).toISOString() || undefined,
+      end_date: new Date(startDate).toISOString() || undefined,
       limit: 50,
     });
   };

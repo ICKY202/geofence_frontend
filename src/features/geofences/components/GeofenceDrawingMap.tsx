@@ -53,7 +53,7 @@ function DrawingControls({ onCoordinatesChange }: GeofenceDrawingMapProps) {
 
 			draw: {
 				polygon: {
-					allowIntersection: false,
+					allowIntersection: true,
 					showArea: true,
 					shapeOptions: {
 						color: "#1976d2",
@@ -77,27 +77,23 @@ function DrawingControls({ onCoordinatesChange }: GeofenceDrawingMapProps) {
 		map.addControl(drawControl);
 
 		const updateCoordinates = (polygon: L.Polygon) => {
-			const rings = polygon.getLatLngs();
-			const firstRing = rings[0];
+            const latLngs = polygon.getLatLngs()[0] as L.LatLng[];
 
-			if (!Array.isArray(firstRing)) return;
+            const coordinates: Coordinate[] = latLngs.map(
+                ({ lat, lng }) => [lat, lng]
+            );
+            if (coordinates.length === 0) return;
+            
+            const first = coordinates[0];
+            const last = coordinates[coordinates.length - 1];
+            
+            if (first[0] !== last[0] || first[1] !== last[1]) {
+                coordinates.push([...first]);
+            }
+            if (coordinates.length < 4) return;
 
-			const coordinates = (firstRing as L.LatLng[]).map(
-				({ lat, lng }): Coordinate => [lat, lng],
-			);
-
-			if (coordinates.length < 3) return;
-
-			// Close the polygon for the backend API.
-			const first = coordinates[0];
-			const last = coordinates[coordinates.length - 1];
-
-			if (first[0] !== last[0] || first[1] !== last[1]) {
-				coordinates.push([...first]);
-			}
-
-			callbackRef.current(coordinates);
-		};
+            callbackRef.current(coordinates);
+        };
 
 		const handleCreated = (event: L.LeafletEvent) => {
 			const drawEvent = event as DrawCreatedEvent;
@@ -132,7 +128,6 @@ function DrawingControls({ onCoordinatesChange }: GeofenceDrawingMapProps) {
 			map.off(L.Draw.Event.CREATED, handleCreated);
 			map.off(L.Draw.Event.EDITED, handleEdited);
 			map.off(L.Draw.Event.DELETED, handleDeleted);
-
 			map.removeControl(drawControl);
 			map.removeLayer(drawnItems);
 		};

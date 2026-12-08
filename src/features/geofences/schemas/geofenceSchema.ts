@@ -25,7 +25,7 @@ export const geofenceSchema = z.object({
         const first = coordinates[0];
         const last = coordinates[coordinates.length - 1];
 
-        return first[0] === last[0] && first[1] === last[1];
+        return first?.[0] === last?.[0] && first?.[1] === last?.[1];
       },
       "Polygon must be closed. First and last coordinates must match."
     )

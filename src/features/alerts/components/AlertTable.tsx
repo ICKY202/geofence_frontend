@@ -68,8 +68,8 @@ const AlertTable = () => {
         </TableHead>
 
         <TableBody>
-          {alerts.map((alert) => (
-            <TableRow key={alert.id}>
+          {alerts.map((alert:any) => (
+            <TableRow key={alert?.alert_id}>
               <TableCell>{alert.geofence_name}</TableCell>
 
               <TableCell>

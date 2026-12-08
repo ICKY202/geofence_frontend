@@ -118,7 +118,8 @@ export default function GeofenceMap() {
     <Box>
       <MapContainer
         center={[12.9716, 77.5946]}
-        zoom={12}
+        zoom={13}
+        zoomControl={true}
         style={{
           height: "500px",
           width: "100%",
