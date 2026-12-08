@@ -1,0 +1,97 @@
+/* Drawing toolbar container */
+.leaflet-draw-toolbar {
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Toolbar buttons */
+.leaflet-draw-toolbar a {
+  width: 38px !important;
+  height: 38px !important;
+  background-color: #ffffff !important;
+  border: none !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  transition: background-color 0.2s ease;
+}
+
+/* Hover */
+.leaflet-draw-toolbar a:hover {
+  background-color: #e3f2fd !important;
+}
+
+/* Active drawing tool */
+.leaflet-draw-toolbar a.leaflet-draw-toolbar-button-enabled {
+  background-color: #1976d2 !important;
+}
+
+/* Remove bottom border from last button */
+.leaflet-draw-toolbar a:last-child {
+  border-bottom: none !important;
+}
+
+/* Edit and delete toolbar spacing */
+.leaflet-draw-actions {
+  border-radius: 6px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-draw-actions a {
+  background-color: #263238 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  padding: 0 12px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.leaflet-draw-actions a:hover {
+  background-color: #455a64 !important;
+}
+
+/* Tooltip while drawing */
+.leaflet-draw-tooltip {
+  background-color: #263238 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-draw-tooltip:before {
+  border-right-color: #263238 !important;
+}
+
+/* Tooltip subtext */
+.leaflet-draw-tooltip-subtext {
+  color: #cfd8dc !important;
+}
+
+/* Drawing vertex markers */
+.leaflet-div-icon.leaflet-editing-icon {
+  background-color: #ffffff !important;
+  border: 2px solid #1976d2 !important;
+  border-radius: 50% !important;
+}
+
+/* Resize / edit handles */
+.leaflet-marker-icon.leaflet-editing-icon {
+  border-radius: 50%;
+}
+
+/* Polygon while drawing */
+.leaflet-interactive {
+  cursor: crosshair;
+}
+
+/* Responsive toolbar */
+@media (max-width: 600px) {
+  .leaflet-draw-toolbar a {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}

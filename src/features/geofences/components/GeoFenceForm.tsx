@@ -1,156 +1,139 @@
-import { Button, MenuItem, TextField, Typography } from "@mui/material";
+import { useEffect } from "react";
+
+import {
+  Button,
+  MenuItem,
+  TextField,
+  Typography,
+} from "@mui/material";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+
 import {
-	geofenceSchema,
-	type GeofenceFormValues,
+  geofenceSchema,
+  type GeofenceFormValues,
 } from "../schemas/geofenceSchema";
 
 import { useCreateGeofence } from "../hooks/useCreateGeofence";
-import { useState } from "react";
+
+import type { Coordinate } from "../types/geofence.types";
+
+interface GeofenceFormProps {
+  coordinates: Coordinate[];
+  onCoordinatesChange: (coordinates: Coordinate[]) => void;
+}
 
 const defaultValues: GeofenceFormValues = {
-	name: "",
-	description: "",
-	category: "delivery_zone",
-	coordinates: [
-		[12.9716, 77.5946],
-		[12.9726, 77.5956],
-		[12.9736, 77.5946],
-		[12.9716, 77.5946],
-	],
+  name: "",
+  description: "",
+  category: "delivery_zone",
+  coordinates: [],
 };
 
-export default function GeofenceForm() {
-	const createGeofenceMutation = useCreateGeofence();
+export default function GeofenceForm({
+  coordinates,
+  onCoordinatesChange,
+}: GeofenceFormProps) {
+  const createGeofenceMutation = useCreateGeofence();
 
-	const {
-		register,
-		handleSubmit,
-		setValue,
-		formState: { errors },
-		reset,
-	} = useForm<GeofenceFormValues>({
-		resolver: zodResolver(geofenceSchema),
-		defaultValues,
-	});
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<GeofenceFormValues>({
+    resolver: zodResolver(geofenceSchema),
+    defaultValues,
+  });
 
-	const [coordinatesText, setCoordinatesText] = useState(
-		JSON.stringify(defaultValues.coordinates, null, 2),
-	);
+  useEffect(() => {
+    setValue("coordinates", coordinates, {
+      shouldValidate: true,
+      shouldDirty: coordinates.length > 0,
+    });
+  }, [coordinates, setValue]);
 
-	const [coordinateParseError, setCoordinateParseError] = useState("");
+  const onSubmit = (data: GeofenceFormValues) => {
+    createGeofenceMutation.mutate(data, {
+      onSuccess: () => {
+        reset(defaultValues);
+        onCoordinatesChange([]);
+      },
+    });
+  };
 
-	const handleCoordinatesChange = (value: string) => {
-		setCoordinatesText(value);
+  return (
+    <form
+	  style={{display: "flex", flexDirection: "column", gap: "18px", maxWidth: "600px"}}
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      <Typography variant="h6">
+        Geofence Details
+      </Typography>
 
-		try {
-			const parsedCoordinates: unknown = JSON.parse(value);
+      <TextField
+        label="Geofence Name"
+        {...register("name")}
+        error={!!errors.name}
+        helperText={errors.name?.message}
+        fullWidth
+      />
 
-			const result = z
-				.array(z.tuple([z.number(), z.number()]))
-				.safeParse(parsedCoordinates);
+      <TextField
+        label="Description"
+        {...register("description")}
+        error={!!errors.description}
+        helperText={errors.description?.message}
+        multiline
+        rows={2}
+        fullWidth
+      />
 
-			if (!result.success) {
-				setCoordinateParseError("Invalid coordinate format.");
-				return;
-			}
+      <TextField
+        select
+        label="Category"
+        defaultValue="delivery_zone"
+        {...register("category")}
+        error={!!errors.category}
+        helperText={errors.category?.message}
+        fullWidth
+      >
+        <MenuItem value="delivery_zone">Delivery Zone</MenuItem>
+        <MenuItem value="restricted_zone">Restricted Zone</MenuItem>
+        <MenuItem value="toll_zone">Toll Zone</MenuItem>
+        <MenuItem value="customer_area">Customer Area</MenuItem>
+      </TextField>
 
-			setCoordinateParseError("");
+      <Typography variant="body2">
+        Selected polygon:{" "}
+        {coordinates.length >= 4
+          ? `${coordinates.length - 1} vertices`
+          : "No polygon selected"}
+      </Typography>
 
-			setValue("coordinates", result.data, {
-				shouldValidate: true,
-				shouldDirty: true,
-			});
-		} catch {
-			setCoordinateParseError("Enter valid JSON coordinates.");
-		}
-	};
+      {errors.coordinates && (
+        <Typography color="error" variant="caption">
+          {errors.coordinates.message}
+        </Typography>
+      )}
 
-	const onSubmit = (data: GeofenceFormValues) => {
-		createGeofenceMutation.mutate(data, {
-			onSuccess: () => {
-                reset(defaultValues);
-                setCoordinatesText(
-                    JSON.stringify(defaultValues.coordinates, null, 2)
-                );
-                setCoordinateParseError("");
-            },
-		});
-	};
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={createGeofenceMutation.isPending}
+      >
+        {createGeofenceMutation.isPending
+          ? "Creating..."
+          : "Create Geofence"}
+      </Button>
 
-	return (
-		<form
-			onSubmit={handleSubmit(onSubmit)}
-			style={{
-				display: "flex",
-				flexDirection: "column",
-				gap: "16px",
-				maxWidth: "600px",
-			}}>
-			<Typography variant="h6">Create Geofence</Typography>
-
-			<TextField
-				label="Geofence Name"
-				{...register("name")}
-				error={!!errors.name}
-				helperText={errors.name?.message}
-				fullWidth
-			/>
-
-			<TextField
-				label="Description"
-				{...register("description")}
-				error={!!errors.description}
-				helperText={errors.description?.message}
-				multiline
-				rows={2}
-				fullWidth
-			/>
-
-			<TextField
-				select
-				label="Category"
-				defaultValue="delivery_zone"
-				{...register("category")}
-				error={!!errors.category}
-				helperText={errors.category?.message}
-				fullWidth>
-				<MenuItem value="delivery_zone">Delivery Zone</MenuItem>
-				<MenuItem value="restricted_zone">Restricted Zone</MenuItem>
-				<MenuItem value="toll_zone">Toll Zone</MenuItem>
-				<MenuItem value="customer_area">Customer Area</MenuItem>
-			</TextField>
-
-			<TextField
-				label="Polygon Coordinates"
-				multiline
-				rows={6}
-				value={coordinatesText}
-				onChange={(event) => handleCoordinatesChange(event.target.value)}
-				error={!!coordinateParseError || !!errors.coordinates}
-				helperText={
-					coordinateParseError ||
-					errors.coordinates?.message ||
-					"Enter coordinates as [latitude, longitude] pairs."
-				}
-				fullWidth
-			/>
-
-			<Button
-				type="submit"
-				variant="contained"
-				disabled={createGeofenceMutation.isPending}>
-				{createGeofenceMutation.isPending ? "Creating..." : "Create Geofence"}
-			</Button>
-
-			{createGeofenceMutation.isError && (
-				<Typography color="error">
-					Unable to create geofence. Please try again.
-				</Typography>
-			)}
-		</form>
-	);
+      {createGeofenceMutation.isError && (
+        <Typography color="error">
+          Unable to create geofence. Please try again.
+        </Typography>
+      )}
+    </form>
+  );
 }
